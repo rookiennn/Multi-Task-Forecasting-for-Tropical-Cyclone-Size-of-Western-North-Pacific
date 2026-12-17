@@ -1,5 +1,7 @@
 # TCSF: Tropical Cyclone Size Forecasting
 
+[GitHub repository](https://github.com/rookiennn/Multi-Task-Forecasting-for-Tropical-Cyclone-Size-of-Western-North-Pacific) · [Real-data preparation](docs/preprocessing.md) · [Runnable example](examples/README.md)
+
 This PyTorch project predicts tropical cyclone wind radii 24 hours ahead using meteorological grids and numerical features from nine historical time steps.
 
 Each forecast contains 12 values: R34, R50, and R64 for four quadrants, ordered NW, NE, SW, SE. Within each quadrant, the order is R34, R50, R64.
@@ -13,6 +15,7 @@ Each forecast contains 12 values: R34, R50, and R64 for four quadrants, ordered 
 | `TC3DFeature.py` | Extracts temporal and spatial features from meteorological grids using 3D convolutions. |
 | `requirements.txt` | Pinned Python package versions for the reference environment. |
 | `config.json` | Paths and training settings for your own data. |
+| [Preprocessing guide](docs/preprocessing.md) | Data sources, time alignment, feature order, grid layout, file export, and checks. |
 | `examples/` | A small configuration, synthetic data generator, and runnable example. |
 | `model/` | The supplied model checkpoint and MAE results. |
 
@@ -74,7 +77,7 @@ Training saves the checkpoint with the lowest validation RMSE, then reloads that
 
 ## 5. Input Data Format
 
-Real meteorological input data and its preprocessing scripts are not included. Prepare two Excel files and four pickle dictionaries:
+Follow the [real-data preparation guide](docs/preprocessing.md) to create two Excel files and four pickle dictionaries. The original meteorological data and source processing scripts are unavailable in this repository. The guide distinguishes the model's input requirements from choices you must make for a new dataset.
 
 | Input | Required contents |
 | --- | --- |
@@ -85,7 +88,7 @@ Real meteorological input data and its preprocessing scripts are not included. P
 
 For each `day0`-`day8` cell, the cache key is its value converted to a string with `.png` appended. All referenced frames must exist in all four caches. Values must be finite numerical data.
 
-At each time step, the auxiliary features contain 24 quadrant-related values and 13 environmental values. Keep the exact positional order expected by `CycloneFeatureExtractor.forward()` in `ObFeature.py`. The original physical variable names and channel definitions are not fully documented; the synthetic example uses positional placeholder names.
+At each time step, the auxiliary features contain 24 quadrant-related values and 13 environmental values. These two groups are interleaved. Use the [position table](docs/preprocessing.md#4-arrange-the-37-features) to order them. The synthetic example uses placeholder names.
 
 The `day` names are time-step identifiers. For a 24-hour forecast, adjacent indices must be three hours apart, with `day8` as the forecast starting time and `day16` as the target time.
 
@@ -98,7 +101,7 @@ Each run uses its configured output directory:
 - `mae_results.txt`: MAE for each target.
 - `metrics.json`: overall test MAE, RMSE, and R-squared.
 
-The loss function is SmoothL1Loss and the optimizer is Adam. Checkpoint selection uses validation RMSE; the test set is evaluated after selection.
+The loss function is SmoothL1Loss and the optimizer is Adam. Checkpoint selection uses validation RMSE. The test set is evaluated after selection.
 
 To run the workflow checks:
 
