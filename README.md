@@ -108,3 +108,7 @@ To run the workflow checks:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## 7. License
+
+The TCSF source code and documentation are available under the [MIT License](LICENSE). This license excludes model weights, datasets and third-party software. Refer to the relevant rights holders for those materials.
